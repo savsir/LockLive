@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Padlock with a wave across its body: a living lock screen -->
+<!-- Padlock with a wave across its body: a living lock screen.
+     The wave is a hole in the body (evenOdd), not a coloured stroke, so the
+     same drawable works as the monochrome layer of themed icons (API 33+). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -12,15 +14,11 @@
         android:strokeWidth="5"
         android:strokeLineCap="round"
         android:pathData="M42,50 L42,42 A12,12 0 0 1 66,42 L66,50" />
-    <!-- Body -->
+    <!-- Body with the wave cut out -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M38,48 L70,48 A6,6 0 0 1 76,54 L76,72 A6,6 0 0 1 70,78 L38,78 A6,6 0 0 1 32,72 L32,54 A6,6 0 0 1 38,48 Z" />
-    <!-- Wave cut into the body -->
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FF6750A4"
-        android:strokeWidth="4"
-        android:strokeLineCap="round"
-        android:pathData="M38,64 Q43.5,57 49,64 T60,64 T71,64" />
+        android:fillType="evenOdd"
+        android:pathData="M38,48 L70,48 A6,6 0 0 1 76,54 L76,72 A6,6 0 0 1 70,78 L38,78 A6,6 0 0 1 32,72 L32,54 A6,6 0 0 1 38,48 Z
+            M38,62 Q43.5,55 49,62 Q54.5,69 60,62 Q65.5,55 71,62 A2,2 0 0 1 71,66
+            Q65.5,59 60,66 Q54.5,73 49,66 Q43.5,59 38,66 A2,2 0 0 1 38,62 Z" />
 </vector>
