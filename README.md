@@ -65,4 +65,8 @@ Requirements: Android 8.0 (API 26) or newer.
 
 | Device | ROM | Android | Lock | Home | Lock + Home |
 | ------ | --- | ------- | ---- | ---- | ----------- |
-|        |     |         |      |      |             |
+| Honor Magic 8 Pro | MagicOS 11 | 17 | ✅ | ✅ | ✅ |
+
+## License
+
+[MIT](LICENSE)
