@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">LockLive</string>
+    <string name="app_tagline">Any live wallpaper, on your lock screen too</string>
+    <string name="action_reload">Reload list</string>
+    <string name="section_wallpapers">Live wallpapers</string>
+    <string name="empty_wallpapers">No live wallpapers are installed.</string>
+
+    <string name="shizuku_ready">Shizuku is ready</string>
+    <string name="shizuku_missing_title">Shizuku is not installed</string>
+    <string name="shizuku_missing_body">LockLive talks to the system wallpaper service through Shizuku. No root or PC needed: install Shizuku and start it with wireless debugging.</string>
+    <string name="shizuku_download">Get Shizuku</string>
+    <string name="shizuku_stopped_title">Shizuku is not running</string>
+    <string name="shizuku_stopped_body">Open Shizuku and start it with wireless debugging (or root), then come back.</string>
+    <string name="shizuku_open">Open Shizuku</string>
+    <string name="shizuku_outdated_title">Shizuku is too old</string>
+    <string name="shizuku_outdated_body">Update Shizuku to version 11 or newer.</string>
+    <string name="shizuku_permission_title">Permission needed</string>
+    <string name="shizuku_permission_body">Allow LockLive to use Shizuku so it can bind wallpapers to the lock screen.</string>
+    <string name="shizuku_grant">Allow</string>
+
+    <string name="current_lock">Lock screen</string>
+    <string name="current_home">Home screen</string>
+    <string name="current_not_live">Static image</string>
+    <string name="current_unknown">Unknown (Android 14+ only)</string>
+    <string name="badge_lock">Lock</string>
+    <string name="badge_home">Home</string>
+    <string name="action_wallpaper_settings">Wallpaper settings</string>
+
+    <string name="selected_x">Selected: %1$s</string>
+    <string name="selected_none">Pick a wallpaper</string>
+    <string name="target_both">Lock + Home</string>
+    <string name="target_lock">Lock</string>
+    <string name="target_home">Home</string>
+    <string name="target_both_hint">Recommended: one engine runs on both screens, so the animation flows from lock to home.</string>
+    <string name="target_lock_hint">Only the lock screen changes; the home screen stays as it is.</string>
+    <string name="target_home_hint">Only the home screen changes; the lock screen stays as it is.</string>
+    <string name="action_clear_lock">Reset lock</string>
+    <string name="action_apply">Apply</string>
+
+    <string name="msg_applied">Done! Turn the screen off and on to see it.</string>
+    <string name="msg_permission_denied">Shizuku permission was denied.</string>
+    <string name="msg_shizuku_unavailable">Shizuku is not running.</string>
+    <string name="msg_failed">Could not apply: %1$s</string>
+    <string name="msg_lock_cleared">Lock screen now follows the home screen.</string>
+    <string name="msg_lock_clear_failed">Could not reset the lock screen.</string>
+    <string name="msg_settings_unavailable">This wallpaper\'s settings cannot be opened.</string>
+</resources>

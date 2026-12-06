@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Padlock with a wave across its body: a living lock screen -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Shackle -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:pathData="M42,50 L42,42 A12,12 0 0 1 66,42 L66,50" />
+    <!-- Body -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M38,48 L70,48 A6,6 0 0 1 76,54 L76,72 A6,6 0 0 1 70,78 L38,78 A6,6 0 0 1 32,72 L32,54 A6,6 0 0 1 38,48 Z" />
+    <!-- Wave cut into the body -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF6750A4"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M38,64 Q43.5,57 49,64 T60,64 T71,64" />
+</vector>

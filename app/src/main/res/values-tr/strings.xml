@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_tagline">Her canlı duvar kağıdı, kilit ekranında da</string>
+    <string name="action_reload">Listeyi yenile</string>
+    <string name="section_wallpapers">Canlı duvar kağıtları</string>
+    <string name="empty_wallpapers">Yüklü canlı duvar kağıdı yok.</string>
+
+    <string name="shizuku_ready">Shizuku hazır</string>
+    <string name="shizuku_missing_title">Shizuku kurulu değil</string>
+    <string name="shizuku_missing_body">LockLive, sistem duvar kağıdı servisine Shizuku üzerinden erişir. Root veya PC gerekmez: Shizuku\'yu kur ve kablosuz hata ayıklama ile başlat.</string>
+    <string name="shizuku_download">Shizuku\'yu indir</string>
+    <string name="shizuku_stopped_title">Shizuku çalışmıyor</string>
+    <string name="shizuku_stopped_body">Shizuku\'yu aç, kablosuz hata ayıklama (veya root) ile başlat ve geri dön.</string>
+    <string name="shizuku_open">Shizuku\'yu aç</string>
+    <string name="shizuku_outdated_title">Shizuku çok eski</string>
+    <string name="shizuku_outdated_body">Shizuku\'yu 11 veya daha yeni bir sürüme güncelle.</string>
+    <string name="shizuku_permission_title">İzin gerekli</string>
+    <string name="shizuku_permission_body">LockLive\'ın Shizuku\'yu kullanmasına izin ver; böylece duvar kağıtlarını kilit ekranına bağlayabilir.</string>
+    <string name="shizuku_grant">İzin ver</string>
+
+    <string name="current_lock">Kilit ekranı</string>
+    <string name="current_home">Ana ekran</string>
+    <string name="current_not_live">Sabit resim</string>
+    <string name="current_unknown">Bilinmiyor (yalnızca Android 14+)</string>
+    <string name="badge_lock">Kilit</string>
+    <string name="badge_home">Ana</string>
+    <string name="action_wallpaper_settings">Duvar kağıdı ayarları</string>
+
+    <string name="selected_x">Seçili: %1$s</string>
+    <string name="selected_none">Bir duvar kağıdı seç</string>
+    <string name="target_both">Kilit + Ana</string>
+    <string name="target_lock">Kilit</string>
+    <string name="target_home">Ana</string>
+    <string name="target_both_hint">Önerilen: tek motor iki ekranda da çalışır, animasyon kilitten anaya kesintisiz akar.</string>
+    <string name="target_lock_hint">Yalnızca kilit ekranı değişir; ana ekran olduğu gibi kalır.</string>
+    <string name="target_home_hint">Yalnızca ana ekran değişir; kilit ekranı olduğu gibi kalır.</string>
+    <string name="action_clear_lock">Kilidi sıfırla</string>
+    <string name="action_apply">Uygula</string>
+
+    <string name="msg_applied">Tamam! Ekranı kapatıp açarak dene.</string>
+    <string name="msg_permission_denied">Shizuku izni reddedildi.</string>
+    <string name="msg_shizuku_unavailable">Shizuku çalışmıyor.</string>
+    <string name="msg_failed">Uygulanamadı: %1$s</string>
+    <string name="msg_lock_cleared">Kilit ekranı artık ana ekranı takip ediyor.</string>
+    <string name="msg_lock_clear_failed">Kilit ekranı sıfırlanamadı.</string>
+    <string name="msg_settings_unavailable">Bu duvar kağıdının ayarları açılamıyor.</string>
+</resources>
