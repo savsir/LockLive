@@ -197,17 +197,14 @@ object ShizukuWallpaperBinder {
         which: Int,
         userId: Int
     ) {
-        val methods = iwm.javaClass.methods.filter {
-            it.name == "setWallpaperComponentChecked" || it.name == "setWallpaperComponent"
-        }
-        val ordered = methods.sortedWith(
-            compareByDescending<Method> { it.name == "setWallpaperComponentChecked" }
-        )
         var lastError: Throwable? = null
-        for (m in ordered) {
-            val args = buildArgs(m.parameterTypes, component, callingPackage, which, userId) ?: continue
+        for ((m, kind) in setComponentCandidates(iwm.javaClass)) {
+            val first: Any = when (kind) {
+                FirstArg.COMPONENT -> component
+                FirstArg.DESCRIPTION -> buildDescription(component) ?: continue
+            }
             try {
-                m.invoke(iwm, *args)
+                m.invoke(iwm, first, callingPackage, which, userId)
                 return
             } catch (t: Throwable) {
                 lastError = t.cause ?: t
@@ -216,24 +213,29 @@ object ShizukuWallpaperBinder {
         throw lastError ?: NoSuchMethodException("no usable setWallpaperComponent* on IWallpaperManager")
     }
 
-    /** Builds an argument array for [types], or null if the signature is not one we understand. */
-    private fun buildArgs(
-        types: Array<Class<*>>,
-        component: ComponentName,
-        callingPackage: String,
-        which: Int,
-        userId: Int
-    ): Array<Any?>? {
+    /** What the first parameter of a usable setWallpaperComponent* signature is. */
+    internal enum class FirstArg { COMPONENT, DESCRIPTION }
+
+    /**
+     * The setWallpaperComponent* methods of [cls] whose signature is one of those documented on
+     * [invokeSetComponent], the Checked variants first.
+     */
+    internal fun setComponentCandidates(cls: Class<*>): List<Pair<Method, FirstArg>> =
+        cls.methods
+            .filter { it.name == "setWallpaperComponentChecked" || it.name == "setWallpaperComponent" }
+            .mapNotNull { m -> firstArgKind(m.parameterTypes)?.let { m to it } }
+            .sortedByDescending { it.first.name == "setWallpaperComponentChecked" }
+
+    /** (ComponentName|WallpaperDescription, String, int which, int userId), or null for anything else. */
+    internal fun firstArgKind(types: Array<Class<*>>): FirstArg? {
         if (types.size != 4) return null
         val intType = Int::class.javaPrimitiveType
         if (types[1] != String::class.java || types[2] != intType || types[3] != intType) return null
-        val first = when {
-            types[0] == ComponentName::class.java -> component
-            types[0].name == "android.app.wallpaper.WallpaperDescription" ->
-                buildDescription(component) ?: return null
-            else -> return null
+        return when {
+            types[0] == ComponentName::class.java -> FirstArg.COMPONENT
+            types[0].name == WALLPAPER_DESCRIPTION -> FirstArg.DESCRIPTION
+            else -> null
         }
-        return arrayOf(first, callingPackage, which, userId)
     }
 
     private fun buildDescription(component: ComponentName): Any? = runCatching {
@@ -255,6 +257,7 @@ object ShizukuWallpaperBinder {
     /** Same as the hidden UserHandle.myUserId(), without reflection. */
     private fun currentUserId(): Int = Process.myUid() / PER_USER_RANGE
 
+    private const val WALLPAPER_DESCRIPTION = "android.app.wallpaper.WallpaperDescription"
     private const val PER_USER_RANGE = 100_000
     private const val SHELL_UID = 2000
     private const val ROOT_UID = 0
