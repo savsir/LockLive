@@ -51,4 +51,8 @@
     <string name="action_copy_diagnostics">Teşhis bilgisini kopyala</string>
     <string name="msg_diagnostics_copied">Teşhis bilgisi panoya kopyalandı.</string>
     <string name="target_lock_legacy_hint">Android 13 ve öncesinde kilit ekranındaki duvar kağıdı okunamadığı için LockLive bunu her yeniden başlatmadan sonra tekrar uygular. Durdurmak için Kilidi sıfırla\'ya dokun.</string>
+
+    <string name="notif_channel_restore">Geri yükleme hatırlatıcısı</string>
+    <string name="notif_restore_title">Kilit ekranı duvar kağıdı geri yüklenmedi</string>
+    <string name="notif_restore_body">Shizuku\'yu başlat, ardından duvar kağıdını geri getirmek için LockLive\'ı aç.</string>
 </resources>

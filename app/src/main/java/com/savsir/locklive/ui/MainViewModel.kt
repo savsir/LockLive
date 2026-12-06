@@ -14,6 +14,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.savsir.locklive.Diagnostics
 import com.savsir.locklive.LockLiveApp
+import com.savsir.locklive.RestoreNotification
 import com.savsir.locklive.data.LiveWallpaper
 import com.savsir.locklive.reassertBinding
 import com.savsir.locklive.shizuku.ShizukuWallpaperBinder
@@ -151,7 +152,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
                 ShizukuWallpaperBinder.apply(app, component, s.target).also {
-                    if (it is Result.Success) app.prefs.setApplied(component, s.target)
+                    if (it is Result.Success) {
+                        app.prefs.setApplied(component, s.target)
+                        RestoreNotification.cancel(app)
+                    }
                 }
             }
             lastFailure = (result as? Result.Failed)?.let { "${it.reason}\n${it.detail}" }

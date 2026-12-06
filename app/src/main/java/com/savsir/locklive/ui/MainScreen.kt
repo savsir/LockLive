@@ -107,7 +107,8 @@ import com.savsir.locklive.shizuku.Target
 fun MainScreen(
     viewModel: MainViewModel,
     onShizukuAction: (ShizukuState) -> Unit,
-    onOpenSettings: (ComponentName) -> Unit
+    onOpenSettings: (ComponentName) -> Unit,
+    onApplied: () -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -141,6 +142,7 @@ fun MainScreen(
                 UiMessage.LockClearFailed -> context.getString(R.string.msg_lock_clear_failed)
                 UiMessage.DiagnosticsCopied -> context.getString(R.string.msg_diagnostics_copied)
             }
+            if (msg == UiMessage.Applied) onApplied()
             snackbar.showSnackbar(text)
         }
     }

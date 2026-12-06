@@ -52,4 +52,8 @@
     <string name="action_copy_diagnostics">Copy diagnostics</string>
     <string name="msg_diagnostics_copied">Diagnostics copied to the clipboard.</string>
     <string name="target_lock_legacy_hint">Android 13 and older cannot report the lock screen wallpaper, so LockLive applies this one again after every reboot. Tap Reset lock to stop that.</string>
+
+    <string name="notif_channel_restore">Restore reminder</string>
+    <string name="notif_restore_title">Lock screen wallpaper not restored</string>
+    <string name="notif_restore_body">Start Shizuku, then open LockLive to bring your wallpaper back.</string>
 </resources>

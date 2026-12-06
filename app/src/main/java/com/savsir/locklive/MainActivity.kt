@@ -1,15 +1,18 @@
 package com.savsir.locklive
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import com.savsir.locklive.shizuku.ShizukuWallpaperBinder
 import com.savsir.locklive.ui.MainScreen
@@ -21,6 +24,9 @@ import rikka.shizuku.Shizuku
 class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
+
+    // The result needs no handling: without the permission the reboot reminder is simply not shown
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     private val binderReceived = Shizuku.OnBinderReceivedListener { runOnUiThread { viewModel.refresh() } }
     private val binderDead = Shizuku.OnBinderDeadListener { runOnUiThread { viewModel.refresh() } }
@@ -47,7 +53,8 @@ class MainActivity : ComponentActivity() {
                 MainScreen(
                     viewModel = viewModel,
                     onShizukuAction = ::onShizukuAction,
-                    onOpenSettings = ::openWallpaperSettings
+                    onOpenSettings = ::openWallpaperSettings,
+                    onApplied = ::requestNotificationPermission
                 )
             }
         }
@@ -76,6 +83,16 @@ class MainActivity : ComponentActivity() {
             ShizukuState.NeedsPermission -> ShizukuWallpaperBinder.requestPermission()
             ShizukuState.Ready -> Unit
         }
+    }
+
+    /**
+     * Asked after the first successful apply, when the reboot reminder becomes useful. Once the
+     * user denies it twice the system stops showing the dialog, so asking again is harmless.
+     */
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
+        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     private fun openWallpaperSettings(component: ComponentName) {

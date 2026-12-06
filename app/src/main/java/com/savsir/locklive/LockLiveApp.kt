@@ -35,7 +35,13 @@ private val reassertLock = Mutex()
  *
  * Blocking IPC — call off the main thread.
  */
-suspend fun reassertBinding(context: Context, prefs: Prefs): ReassertOutcome = reassertLock.withLock { reassertLocked(context, prefs) }
+suspend fun reassertBinding(context: Context, prefs: Prefs): ReassertOutcome = reassertLock.withLock {
+    val outcome = reassertLocked(context, prefs)
+    if (outcome != ReassertOutcome.NEEDS_SHIZUKU && outcome != ReassertOutcome.FAILED) {
+        RestoreNotification.cancel(context)
+    }
+    outcome
+}
 
 private suspend fun reassertLocked(context: Context, prefs: Prefs): ReassertOutcome {
     val applied = prefs.applied() ?: return ReassertOutcome.NOTHING
