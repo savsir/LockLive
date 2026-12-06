@@ -78,7 +78,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val shizuku = readShizukuState()
             val current = withContext(Dispatchers.IO) {
-                if (shizuku == ShizukuState.Ready) reassertBinding(app, app.prefs)
+                // Runs without Shizuku too: it may only need to forget the binding
+                reassertBinding(app, app.prefs)
                 ShizukuWallpaperBinder.current(app)
             }
             _state.update { s ->
@@ -123,7 +124,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val ok = withContext(Dispatchers.IO) {
                 ShizukuWallpaperBinder.clearLock(app).also { cleared ->
-                    if (cleared && app.prefs.applied()?.target == Target.LOCK) app.prefs.clearApplied()
+                    if (!cleared) return@also
+                    // The lock screen now follows home, so stop binding it again after a reboot
+                    when (app.prefs.applied()?.target) {
+                        Target.LOCK -> app.prefs.clearApplied()
+                        Target.BOTH -> app.prefs.setTarget(Target.HOME)
+                        else -> Unit
+                    }
                 }
             }
             _messages.send(if (ok) UiMessage.LockCleared else UiMessage.LockClearFailed)

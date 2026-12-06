@@ -44,4 +44,5 @@
     <string name="msg_lock_cleared">Kilit ekranı artık ana ekranı takip ediyor.</string>
     <string name="msg_lock_clear_failed">Kilit ekranı sıfırlanamadı.</string>
     <string name="msg_settings_unavailable">Bu duvar kağıdının ayarları açılamıyor.</string>
+    <string name="target_lock_legacy_hint">Android 13 ve öncesinde kilit ekranındaki duvar kağıdı okunamadığı için LockLive bunu her yeniden başlatmadan sonra tekrar uygular. Durdurmak için Kilidi sıfırla\'ya dokun.</string>
 </resources>

@@ -45,4 +45,5 @@
     <string name="msg_lock_cleared">Lock screen now follows the home screen.</string>
     <string name="msg_lock_clear_failed">Could not reset the lock screen.</string>
     <string name="msg_settings_unavailable">This wallpaper\'s settings cannot be opened.</string>
+    <string name="target_lock_legacy_hint">Android 13 and older cannot report the lock screen wallpaper, so LockLive applies this one again after every reboot. Tap Reset lock to stop that.</string>
 </resources>

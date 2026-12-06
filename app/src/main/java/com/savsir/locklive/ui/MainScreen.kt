@@ -1,6 +1,7 @@
 package com.savsir.locklive.ui
 
 import android.content.ComponentName
+import android.os.Build
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
@@ -568,6 +569,15 @@ private fun ApplyPanel(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 12.dp)
             )
+            // Below Android 14 the lock screen cannot be read back, so a user change goes unnoticed
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE && state.target != Target.HOME) {
+                Text(
+                    text = stringResource(R.string.target_lock_legacy_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp, top = 0.dp, bottom = 12.dp)
+                )
+            }
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(

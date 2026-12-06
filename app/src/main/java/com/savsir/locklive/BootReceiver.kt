@@ -25,7 +25,8 @@ class BootReceiver : BroadcastReceiver() {
         GlobalScope.launch(Dispatchers.IO) {
             try {
                 if (app.prefs.applied() == null) return@launch
-                if (!ShizukuWallpaperBinder.awaitBinder(BINDER_WAIT_MS)) return@launch
+                // Even without Shizuku the check runs: it may find nothing to do, or a user change
+                ShizukuWallpaperBinder.awaitBinder(BINDER_WAIT_MS)
                 reassertBinding(app, app.prefs)
             } finally {
                 pending.finish()
