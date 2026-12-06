@@ -1,7 +1,12 @@
 package com.savsir.locklive.ui
 
 import android.app.Application
+import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.savsir.locklive.LockLiveApp
@@ -11,7 +16,9 @@ import com.savsir.locklive.shizuku.ShizukuWallpaperBinder
 import com.savsir.locklive.shizuku.ShizukuWallpaperBinder.Result
 import com.savsir.locklive.shizuku.Target
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -54,22 +61,53 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _messages = Channel<UiMessage>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
 
-    init {
-        loadWallpapers()
+    private var loadJob: Job? = null
+
+    /** Reloads the list when a wallpaper app is installed, updated or removed while the app runs. */
+    private val packageReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            // An update sends removed + added + replaced in a row: wait for them to settle
+            loadWallpapers(delayMs = PACKAGE_SETTLE_MS, thenRefresh = true)
+        }
     }
 
-    fun loadWallpapers() {
-        viewModelScope.launch {
+    init {
+        loadWallpapers()
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addAction(Intent.ACTION_PACKAGE_REPLACED)
+            addAction(Intent.ACTION_PACKAGE_CHANGED)
+            addDataScheme("package")
+        }
+        // Package broadcasts come from the system, which reaches non-exported receivers too
+        ContextCompat.registerReceiver(app, packageReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+    }
+
+    override fun onCleared() {
+        runCatching { app.unregisterReceiver(packageReceiver) }
+    }
+
+    fun loadWallpapers() = loadWallpapers(delayMs = 0, thenRefresh = false)
+
+    private fun loadWallpapers(delayMs: Long, thenRefresh: Boolean) {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            if (delayMs > 0) delay(delayMs)
             _state.update { it.copy(loading = true) }
             val list = app.repository.load()
             _state.update { s ->
+                // Drop a selection whose wallpaper was uninstalled
+                val kept = s.selected?.takeIf { c -> list.any { it.component == c } }
                 s.copy(
                     loading = false,
                     wallpapers = list,
                     // Start from what the home screen shows, if it is a live wallpaper
-                    selected = s.selected ?: s.current?.home?.takeIf { c -> list.any { it.component == c } }
+                    selected = kept ?: s.current?.home?.takeIf { c -> list.any { it.component == c } }
                 )
             }
+            // The update may have reset the wallpaper; let the saved binding react to it
+            if (thenRefresh) refresh()
         }
     }
 
@@ -145,5 +183,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         ShizukuWallpaperBinder.isShizukuOutdated() -> ShizukuState.Outdated
         !ShizukuWallpaperBinder.isPermissionGranted() -> ShizukuState.NeedsPermission
         else -> ShizukuState.Ready
+    }
+
+    private companion object {
+        const val PACKAGE_SETTLE_MS = 600L
     }
 }
