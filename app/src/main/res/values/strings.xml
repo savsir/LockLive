@@ -45,5 +45,11 @@
     <string name="msg_lock_cleared">Lock screen now follows the home screen.</string>
     <string name="msg_lock_clear_failed">Could not reset the lock screen.</string>
     <string name="msg_settings_unavailable">This wallpaper\'s settings cannot be opened.</string>
+    <string name="msg_failed_security">The system refused the request. This ROM may block wallpaper changes made through Shizuku.</string>
+    <string name="msg_failed_unsupported">This Android build\'s wallpaper service is not supported yet. Copy the details and report it.</string>
+    <string name="msg_failed_rejected">The system rejected this wallpaper.</string>
+    <string name="action_copy_details">Copy details</string>
+    <string name="action_copy_diagnostics">Copy diagnostics</string>
+    <string name="msg_diagnostics_copied">Diagnostics copied to the clipboard.</string>
     <string name="target_lock_legacy_hint">Android 13 and older cannot report the lock screen wallpaper, so LockLive applies this one again after every reboot. Tap Reset lock to stop that.</string>
 </resources>

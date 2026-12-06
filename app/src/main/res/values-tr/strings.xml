@@ -44,5 +44,11 @@
     <string name="msg_lock_cleared">Kilit ekranı artık ana ekranı takip ediyor.</string>
     <string name="msg_lock_clear_failed">Kilit ekranı sıfırlanamadı.</string>
     <string name="msg_settings_unavailable">Bu duvar kağıdının ayarları açılamıyor.</string>
+    <string name="msg_failed_security">Sistem isteği reddetti. Bu ROM, Shizuku üzerinden yapılan duvar kağıdı değişikliklerini engelliyor olabilir.</string>
+    <string name="msg_failed_unsupported">Bu Android sürümünün duvar kağıdı servisi henüz desteklenmiyor. Ayrıntıları kopyalayıp bildir.</string>
+    <string name="msg_failed_rejected">Sistem bu duvar kağıdını kabul etmedi.</string>
+    <string name="action_copy_details">Ayrıntıları kopyala</string>
+    <string name="action_copy_diagnostics">Teşhis bilgisini kopyala</string>
+    <string name="msg_diagnostics_copied">Teşhis bilgisi panoya kopyalandı.</string>
     <string name="target_lock_legacy_hint">Android 13 ve öncesinde kilit ekranındaki duvar kağıdı okunamadığı için LockLive bunu her yeniden başlatmadan sonra tekrar uygular. Durdurmak için Kilidi sıfırla\'ya dokun.</string>
 </resources>

@@ -2,17 +2,22 @@ package com.savsir.locklive.ui
 
 import android.app.Application
 import android.content.BroadcastReceiver
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.savsir.locklive.Diagnostics
 import com.savsir.locklive.LockLiveApp
 import com.savsir.locklive.data.LiveWallpaper
 import com.savsir.locklive.reassertBinding
 import com.savsir.locklive.shizuku.ShizukuWallpaperBinder
+import com.savsir.locklive.shizuku.ShizukuWallpaperBinder.FailureKind
 import com.savsir.locklive.shizuku.ShizukuWallpaperBinder.Result
 import com.savsir.locklive.shizuku.Target
 import kotlinx.coroutines.Dispatchers
@@ -46,9 +51,10 @@ sealed interface UiMessage {
     data object Applied : UiMessage
     data object PermissionDenied : UiMessage
     data object ShizukuUnavailable : UiMessage
-    data class Failed(val reason: String) : UiMessage
+    data class Failed(val reason: String, val kind: FailureKind) : UiMessage
     data object LockCleared : UiMessage
     data object LockClearFailed : UiMessage
+    data object DiagnosticsCopied : UiMessage
 }
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -60,6 +66,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _messages = Channel<UiMessage>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
+
+    /** Last bind error with its stack trace, for the diagnostics report. */
+    private var lastFailure: String? = null
 
     private var loadJob: Job? = null
 
@@ -145,12 +154,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     if (it is Result.Success) app.prefs.setApplied(component, s.target)
                 }
             }
+            lastFailure = (result as? Result.Failed)?.let { "${it.reason}\n${it.detail}" }
             _messages.send(
                 when (result) {
                     Result.Success -> UiMessage.Applied
                     Result.PermissionDenied -> UiMessage.PermissionDenied
                     Result.ShizukuUnavailable -> UiMessage.ShizukuUnavailable
-                    is Result.Failed -> UiMessage.Failed(result.reason)
+                    is Result.Failed -> UiMessage.Failed(result.reason, result.kind)
                 }
             )
             val current = withContext(Dispatchers.IO) { ShizukuWallpaperBinder.current(app) }
@@ -174,6 +184,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _messages.send(if (ok) UiMessage.LockCleared else UiMessage.LockClearFailed)
             val current = withContext(Dispatchers.IO) { ShizukuWallpaperBinder.current(app) }
             _state.update { it.copy(current = current) }
+        }
+    }
+
+    /** Copies the diagnostics report to the clipboard. */
+    fun copyDiagnostics() {
+        viewModelScope.launch {
+            val text = Diagnostics.build(app, app.prefs, lastFailure)
+            val clipboard = app.getSystemService(ClipboardManager::class.java) ?: return@launch
+            clipboard.setPrimaryClip(ClipData.newPlainText("LockLive diagnostics", text))
+            // Android 13+ confirms clipboard writes itself
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) _messages.send(UiMessage.DiagnosticsCopied)
         }
     }
 

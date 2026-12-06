@@ -36,6 +36,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Download
@@ -65,8 +66,10 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -96,6 +99,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.savsir.locklive.R
 import com.savsir.locklive.data.LiveWallpaper
+import com.savsir.locklive.shizuku.ShizukuWallpaperBinder.FailureKind
 import com.savsir.locklive.shizuku.Target
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -112,13 +116,30 @@ fun MainScreen(
 
     LaunchedEffect(Unit) {
         viewModel.messages.collect { msg ->
+            if (msg is UiMessage.Failed) {
+                val text = when (msg.kind) {
+                    FailureKind.SECURITY -> context.getString(R.string.msg_failed_security)
+                    FailureKind.UNSUPPORTED -> context.getString(R.string.msg_failed_unsupported)
+                    FailureKind.REJECTED -> context.getString(R.string.msg_failed_rejected)
+                    FailureKind.OTHER -> context.getString(R.string.msg_failed, msg.reason)
+                }
+                val result = snackbar.showSnackbar(
+                    message = text,
+                    actionLabel = context.getString(R.string.action_copy_details),
+                    withDismissAction = true,
+                    duration = SnackbarDuration.Long
+                )
+                if (result == SnackbarResult.ActionPerformed) viewModel.copyDiagnostics()
+                return@collect
+            }
             val text = when (msg) {
                 UiMessage.Applied -> context.getString(R.string.msg_applied)
                 UiMessage.PermissionDenied -> context.getString(R.string.msg_permission_denied)
                 UiMessage.ShizukuUnavailable -> context.getString(R.string.msg_shizuku_unavailable)
-                is UiMessage.Failed -> context.getString(R.string.msg_failed, msg.reason)
+                is UiMessage.Failed -> return@collect
                 UiMessage.LockCleared -> context.getString(R.string.msg_lock_cleared)
                 UiMessage.LockClearFailed -> context.getString(R.string.msg_lock_clear_failed)
+                UiMessage.DiagnosticsCopied -> context.getString(R.string.msg_diagnostics_copied)
             }
             snackbar.showSnackbar(text)
         }
@@ -131,6 +152,9 @@ fun MainScreen(
                 title = { Text(stringResource(R.string.app_name)) },
                 subtitle = { Text(stringResource(R.string.app_tagline)) },
                 actions = {
+                    IconButton(onClick = viewModel::copyDiagnostics) {
+                        Icon(Icons.Rounded.BugReport, contentDescription = stringResource(R.string.action_copy_diagnostics))
+                    }
                     IconButton(onClick = viewModel::loadWallpapers) {
                         Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.action_reload))
                     }

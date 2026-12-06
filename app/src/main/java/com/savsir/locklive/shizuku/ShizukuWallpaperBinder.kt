@@ -45,7 +45,19 @@ object ShizukuWallpaperBinder {
         data object Success : Result
         data object ShizukuUnavailable : Result
         data object PermissionDenied : Result
-        data class Failed(val reason: String) : Result
+        /** [detail] is the full stack trace, for the diagnostics report. */
+        data class Failed(val reason: String, val kind: FailureKind, val detail: String = "") : Result
+    }
+
+    /** Coarse cause of a failed bind, to show the user something more useful than an exception. */
+    enum class FailureKind {
+        /** The system refused the shell identity (the ROM restricts the call). */
+        SECURITY,
+        /** No setWallpaperComponent* signature this app understands on this build. */
+        UNSUPPORTED,
+        /** The system rejected the component itself (e.g. not a valid wallpaper service). */
+        REJECTED,
+        OTHER
     }
 
     /** Shizuku app installed and its service running (binder alive). */
@@ -100,7 +112,7 @@ object ShizukuWallpaperBinder {
         if (!isPermissionGranted()) return Result.PermissionDenied
 
         val service = SystemServiceHelper.getSystemService(Context.WALLPAPER_SERVICE)
-            ?: return Result.Failed("wallpaper service handle is null")
+            ?: return Result.Failed("wallpaper service handle is null", FailureKind.OTHER)
         val binder: IBinder = ShizukuBinderWrapper(service)
 
         return runCatching {
@@ -127,7 +139,11 @@ object ShizukuWallpaperBinder {
             Result.Success
         }.getOrElse { t ->
             Log.w(TAG, "could not bind wallpaper via Shizuku", t)
-            Result.Failed(t.cause?.message ?: t.message ?: t.javaClass.simpleName)
+            Result.Failed(
+                reason = t.cause?.message ?: t.message ?: t.javaClass.simpleName,
+                kind = classify(t),
+                detail = t.stackTraceToString().take(MAX_DETAIL_CHARS)
+            )
         }
     }
 
@@ -161,6 +177,36 @@ object ShizukuWallpaperBinder {
         Log.w(TAG, "could not clear lock wallpaper", it)
         false
     }
+
+    private fun classify(t: Throwable): FailureKind {
+        val chain = generateSequence(t) { it.cause }.take(8).toList()
+        return when {
+            chain.any { it is SecurityException } -> FailureKind.SECURITY
+            chain.any {
+                it is NoSuchMethodException || it is ClassNotFoundException ||
+                    it is NoSuchMethodError || it is NoClassDefFoundError
+            } -> FailureKind.UNSUPPORTED
+            chain.any { it is IllegalArgumentException } -> FailureKind.REJECTED
+            else -> FailureKind.OTHER
+        }
+    }
+
+    /**
+     * Every setWallpaperComponent* signature on this build's IWallpaperManager, usable ones marked
+     * with a check. For bug reports from ROMs whose signature this app does not know yet.
+     */
+    fun describeSetComponentMethods(): List<String> = runCatching {
+        exemptHiddenApis()
+        val cls = Class.forName("android.app.IWallpaperManager")
+        val usable = setComponentCandidates(cls).map { it.first }.toSet()
+        cls.methods
+            .filter { it.name.startsWith("setWallpaperComponent") }
+            .map { m ->
+                val mark = if (m in usable) "✓" else "✗"
+                "$mark ${m.name}(${m.parameterTypes.joinToString { it.simpleName }})"
+            }
+            .sorted()
+    }.getOrElse { listOf("unavailable: ${it.javaClass.simpleName}: ${it.message}") }
 
     // --- reflection plumbing ------------------------------------------------
 
@@ -258,6 +304,7 @@ object ShizukuWallpaperBinder {
     private fun currentUserId(): Int = Process.myUid() / PER_USER_RANGE
 
     private const val WALLPAPER_DESCRIPTION = "android.app.wallpaper.WallpaperDescription"
+    private const val MAX_DETAIL_CHARS = 4_000
     private const val PER_USER_RANGE = 100_000
     private const val SHELL_UID = 2000
     private const val ROOT_UID = 0
